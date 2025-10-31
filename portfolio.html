@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsive Interaktiv Portfolio</title>
+<style>
+  :root {
+    --bg: #f5f5f5;
+    --text: #222;
+    --card: #fff;
+    --accent: #4e54c8;
+  }
+  body.dark {
+    --bg: #121212;
+    --text: #f5f5f5;
+    --card: #1e1e1e;
+    --accent: #ffeb3b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Poppins", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    transition: 0.4s;
+  }
+  header {
+    text-align: center;
+    padding: 60px 20px;
+    background: linear-gradient(120deg, var(--accent), #8f94fb);
+    color: white;
+  }
+  h1 span { color: #ffeb3b; }
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+  }
+  .btn {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    background: var(--accent);
+    color: white;
+    transition: 0.3s;
+  }
+  .btn:hover { opacity: 0.9; }
+
+  section {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+  }
+
+  #search {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+    font-size: 16px;
+  }
+
+  .filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .filter-btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 15px;
+  }
+  .filter-btn.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+  .project {
+    background: var(--card);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+  .project:hover { transform: translateY(-5px); }
+
+  footer {
+    text-align: center;
+    background: #333;
+    color: white;
+    padding: 15px;
+    margin-top: 40px;
+  }
+
+  /* Modal oynasi */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+  .modal-content {
+    background: var(--card);
+    padding: 30px;
+    border-radius: 10px;
+    max-width: 500px;
+    color: var(--text);
+    position: relative;
+    margin: 10px;
+  }
+  .close-btn {
+    position: absolute;
+    top: 10px; right: 15px;
+    cursor: pointer;
+    font-size: 22px;
+    color: var(--accent);
+    font-weight: bold;
+  }
+
+  /* Responsiv qo‘shimchalar */
+  @media (max-width: 768px) {
+    header { padding: 40px 15px; }
+    h1 { font-size: 24px; }
+    .projects { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .filter-btn { font-size: 14px; padding: 8px 14px; }
+  }
+
+  @media (max-width: 480px) {
+    .btn, .filter-btn { font-size: 13px; padding: 6px 10px; }
+    #search { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Salom, men <span>Farangiz</span></h1>
+  <p>Frontend va JS dasturchi 💻</p>
+  <div class="controls">
+    <button id="themeBtn" class="btn">🌙 Dark/Light</button>
+  </div>
+</header>
+
+<section>
+  <input type="text" id="search" placeholder="🔍 Loyihani qidirish...">
+  <div class="filters">
+    <button class="filter-btn active" data-category="all">Barchasi</button>
+    <button class="filter-btn" data-category="frontend">Frontend</button>
+    <button class="filter-btn" data-category="design">Dizayn</button>
+    <button class="filter-btn" data-category="js">JavaScript</button>
+  </div>
+
+  <div id="projects" class="projects"></div>
+</section>
+
+<footer>
+  <p>© 2025 [Farangiz]. Barcha huquqlar himoyalangan.</p>
+</footer>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn">&times;</span>
+    <h2 id="modal-title"></h2>
+    <p id="modal-desc"></p>
+  </div>
+</div>
+
+<script>
+  const projects = [
+    {title:"🖥️ Portfolio Sayti", desc:"HTML, CSS va JS yordamida ishlab chiqilgan shaxsiy sayt.", cat:"frontend"},
+    {title:"📱 Mobil UI Dizayn", desc:"Figma orqali tayyorlangan mobil interfeys dizayni.", cat:"design"},
+    {title:"⚙️ To-Do App", desc:"LocalStorage bilan ishlovchi JS ilova.", cat:"js"},
+    {title:"🌐 API Dashboard", desc:"API ma’lumotlarini ko‘rsatuvchi web app.", cat:"js"},
+    {title:"🎨 Landing Page", desc:"Marketing uchun yaratilgan responsive sahifa.", cat:"frontend"}
+  ];
+
+  const container = document.getElementById("projects");
+  const searchInput = document.getElementById("search");
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const modal = document.getElementById("modal");
+  const modalTitle = document.getElementById("modal-title");
+  const modalDesc = document.getElementById("modal-desc");
+  const closeBtn = document.querySelector(".close-btn");
+
+  function displayProjects(list) {
+    container.innerHTML = "";
+    list.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "project";
+      card.innerHTML = `<h3>${p.title}</h3><p>${p.desc}</p>`;
+      card.addEventListener("click", () => openModal(p));
+      container.appendChild(card);
+    });
+  }
+
+  function openModal(p) {
+    modalTitle.textContent = p.title;
+    modalDesc.textContent = p.desc;
+    modal.style.display = "flex";
+  }
+
+  closeBtn.addEventListener("click", () => modal.style.display = "none");
+  window.addEventListener("click", e => { if(e.target === modal) modal.style.display = "none"; });
+
+  // Qidiruv funksiyasi
+  searchInput.addEventListener("input", e => {
+    const val = e.target.value.toLowerCase();
+    const filtered = projects.filter(p => p.title.toLowerCase().includes(val) || p.desc.toLowerCase().includes(val));
+    displayProjects(filtered);
+  });
+
+  // Filtrlash
+  filterBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelector(".filter-btn.active").classList.remove("active");
+      btn.classList.add("active");
+      const cat = btn.dataset.category;
+      if(cat === "all") displayProjects(projects);
+      else displayProjects(projects.filter(p => p.cat === cat));
+    });
+  });
+
+  // Dark / Light Mode
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+  });
+
+  // Boshlang‘ich ko‘rinish
+  displayProjects(projects);
+</script>
+</body>
+</html>
